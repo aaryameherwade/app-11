@@ -4,8 +4,8 @@
 # ==========================================================
 
 # Install Streamlit if not already installed
-!pip install streamlit -qq
-!pip install reportlab -qq
+# !pip install streamlit -qq
+# !pip install reportlab -qq
 
 import os
 import io
@@ -189,15 +189,10 @@ def load_data(file):
 # ==========================================================
 
 if uploaded_file is not None:
-
     df = load_data(uploaded_file)
-
 elif os.path.exists("budget.csv"):
-
     df = load_data("budget.csv")
-
 else:
-
     st.warning("Upload a Budget CSV file from the sidebar.")
     st.stop() # Stop the app if no data is available
 
@@ -378,6 +373,7 @@ if page == "🏠 Home":
         )
 
         st.success("✅ Dashboard Loaded Successfully")
+
 # ==========================================================
 # 📂 DATASET EXPLORER
 # ==========================================================
@@ -531,6 +527,7 @@ elif page == "📂 Dataset Explorer":
         )
 
         st.success("✅ Dataset Explorer Loaded Successfully")
+
 # ==========================================================
 # 📊 VISUALIZATIONS
 # ==========================================================
@@ -700,6 +697,7 @@ elif page == "📊 Visualizations":
         st.plotly_chart(fig, use_container_width=True)
 
         st.success("✅ Visualizations Loaded Successfully")
+
 # ==========================================================
 # 🤖 MACHINE LEARNING
 # ==========================================================
@@ -770,6 +768,7 @@ elif page == "🤖 Machine Learning":
         joblib.dump(encoder, "label_encoder.pkl")
 
         st.success("💾 Model Saved Successfully")
+
 # ==========================================================
 # 🔮 PREDICTION PAGE
 # ==========================================================
@@ -780,11 +779,8 @@ elif page == "🔮 Prediction":
         st.header("🔮 Budget Prediction")
 
         if not os.path.exists("saved_model.pkl"):
-
-            st.warning("Please train the model first.")
-
+            st.warning("Please train the model first on the Machine Learning page.")
         else:
-
             model = joblib.load("saved_model.pkl")
             encoder = joblib.load("label_encoder.pkl")
 
@@ -797,16 +793,19 @@ elif page == "🔮 Prediction":
             )
 
             if st.button("Predict Budget"):
-
                 latest = df[df["Year"] == latest_year]
-
                 result = []
 
                 for sector in latest["Sector"]:
-
                     sector_code = encoder.transform([sector])[0]
-
-                    pred = model.predict([[future_year, sector_code]])[0]
+                    
+                    # Correctly constructed input payload explicitly as a DataFrame matching training 
+                    input_payload = pd.DataFrame(
+                        [[future_year, sector_code]], 
+                        columns=["Year", "Sector_Code"]
+                    )
+                    
+                    pred = model.predict(input_payload)[0]
 
                     previous = latest.loc[
                         latest["Sector"] == sector,
@@ -818,8 +817,8 @@ elif page == "🔮 Prediction":
                     result.append({
                         "Sector": sector,
                         "Previous Budget": previous,
-                        "Predicted Budget": round(pred,2),
-                        "Growth %": round(growth,2)
+                        "Predicted Budget": round(pred, 2),
+                        "Growth %": round(growth, 2)
                     })
 
                 pred_df = pd.DataFrame(result)
@@ -849,6 +848,7 @@ elif page == "🔮 Prediction":
                     "prediction.csv",
                     "text/csv"
                 )
+
 # ==========================================================
 # 📈 ANALYTICS PAGE
 # ==========================================================
@@ -920,6 +920,7 @@ elif page == "📈 Analytics":
         )
 
         st.success("Analytics Completed Successfully ✅")
+
 # ==========================================================
 # 📄 REPORTS
 # ==========================================================
@@ -951,14 +952,3 @@ elif page == "📄 Reports":
         )
 
         st.success("Report Ready Successfully ✅")
-
-# The final lines of code outside the conditional blocks will also need df to be defined
-# Since st.stop() is now used, these lines won't be reached if df is not defined.
-# If they are meant to be part of prediction logic, they should be moved into the prediction block.
-# For now, I will comment them out as they refer to `future_year` and `sector_code` which are not defined globally either.
-# input_data = pd.DataFrame(
-#     [[future_year, sector_code]],
-#     columns=["Year", "Sector_Code"]
-# )
-
-# pred = model.predict(input_data)[0]
